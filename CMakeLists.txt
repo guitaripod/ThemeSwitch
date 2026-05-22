@@ -59,11 +59,13 @@ else()
         src/platform/linux/LinuxSettings.h
         src/platform/linux/LinuxHotkeyManager.cpp
         src/platform/linux/LinuxHotkeyManager.h
+        src/platform/linux/SettingsDialog.cpp
+        src/platform/linux/SettingsDialog.h
     )
     
     # Find Qt6 and KDE dependencies
     find_package(Qt6 REQUIRED COMPONENTS Core Widgets)
-    find_package(KF6 REQUIRED COMPONENTS GlobalAccel)
+    find_package(KF6GlobalAccel REQUIRED)
     
     # Qt resources
     qt6_add_resources(QT_RESOURCES
