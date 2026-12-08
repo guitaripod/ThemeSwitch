@@ -120,6 +120,12 @@ Settings are stored in the Windows Registry:
 Settings are stored in JSON format:
 `~/.config/ThemeSwitch/settings.json`
 
+`lightColorScheme` and `darkColorScheme` name the KDE color schemes the toggle
+applies (any scheme `plasma-apply-colorscheme --list-schemes` lists, spaces
+included). A custom dark scheme such as `SweetAmbarBlue` survives every
+toggle; on first run the scheme in use is adopted as the dark one. Both are
+also pickable in the settings dialog.
+
 ## Architecture
 
 The application uses a platform abstraction layer with interfaces for:

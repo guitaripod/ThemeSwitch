@@ -1,17 +1,20 @@
 #include "SettingsDialog.h"
 #include "LinuxSettings.h"
+#include "LinuxThemeController.h"
 #include <QVBoxLayout>
 #include <QHBoxLayout>
 #include <QCheckBox>
+#include <QComboBox>
 #include <QPushButton>
 #include <QLabel>
 #include <QGroupBox>
+#include <QFormLayout>
 
 SettingsDialog::SettingsDialog(LinuxSettings* s, QWidget* parent) 
     : QDialog(parent), settings(s) {
     
     setWindowTitle("ThemeSwitch Settings");
-    setFixedSize(350, 250);
+    setFixedSize(380, 320);
     
     setupUI();
     loadSettings();
@@ -28,6 +31,15 @@ void SettingsDialog::setupUI() {
     
     settingsLayout->addWidget(startWithSystemCheck);
     settingsLayout->addWidget(changeIconCheck);
+    
+    auto* schemeGroup = new QGroupBox("Color schemes", this);
+    auto* schemeLayout = new QFormLayout(schemeGroup);
+    
+    lightSchemeCombo = new QComboBox(this);
+    darkSchemeCombo = new QComboBox(this);
+    
+    schemeLayout->addRow("Light:", lightSchemeCombo);
+    schemeLayout->addRow("Dark:", darkSchemeCombo);
     
     auto* hotkeyGroup = new QGroupBox("Hotkey", this);
     auto* hotkeyLayout = new QVBoxLayout(hotkeyGroup);
@@ -56,6 +68,7 @@ void SettingsDialog::setupUI() {
     buttonLayout->addWidget(cancelButton);
     
     mainLayout->addWidget(settingsGroup);
+    mainLayout->addWidget(schemeGroup);
     mainLayout->addWidget(hotkeyGroup);
     mainLayout->addWidget(infoLabel);
     mainLayout->addStretch();
@@ -68,11 +81,29 @@ void SettingsDialog::setupUI() {
 void SettingsDialog::loadSettings() {
     startWithSystemCheck->setChecked(settings->getStartWithSystem());
     changeIconCheck->setChecked(settings->getChangeIconWithTheme());
+    
+    for (const std::string& scheme : availableColorSchemes()) {
+        const QString name = QString::fromStdString(scheme);
+        lightSchemeCombo->addItem(name);
+        darkSchemeCombo->addItem(name);
+    }
+    
+    const auto selectScheme = [](QComboBox* combo, const std::string& scheme) {
+        const int index = combo->findText(QString::fromStdString(scheme));
+        if (index >= 0) {
+            combo->setCurrentIndex(index);
+        }
+    };
+    
+    selectScheme(lightSchemeCombo, settings->getLightColorScheme());
+    selectScheme(darkSchemeCombo, settings->getDarkColorScheme());
 }
 
 void SettingsDialog::onOkClicked() {
     settings->setStartWithSystem(startWithSystemCheck->isChecked());
     settings->setChangeIconWithTheme(changeIconCheck->isChecked());
+    settings->setLightColorScheme(lightSchemeCombo->currentText().toStdString());
+    settings->setDarkColorScheme(darkSchemeCombo->currentText().toStdString());
     settings->save();
     
     accept();

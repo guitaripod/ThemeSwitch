@@ -19,11 +19,14 @@ Application::Application() {
     settings = std::make_unique<WindowsSettings>();
     hotkeyManager = std::make_unique<WindowsHotkeyManager>();
 #else
-    themeController = std::make_unique<LinuxThemeController>();
-    trayIcon = std::make_unique<LinuxTrayIcon>();
     settings = std::make_unique<LinuxSettings>();
+    themeController = std::make_unique<LinuxThemeController>(
+        settings->getLightColorScheme(), settings->getDarkColorScheme());
+    trayIcon = std::make_unique<LinuxTrayIcon>();
     hotkeyManager = std::make_unique<LinuxHotkeyManager>();
 #endif
+
+    adoptCurrentSchemeAsDark();
 
     setupTrayIcon();
     setupHotkeys();
@@ -68,6 +71,26 @@ void Application::setupHotkeys() {
     });
 }
 
+void Application::adoptCurrentSchemeAsDark() {
+#ifndef _WIN32
+    auto* linuxTheme = dynamic_cast<LinuxThemeController*>(themeController.get());
+    auto* linuxSettings = dynamic_cast<LinuxSettings*>(settings.get());
+    if (!linuxTheme || !linuxSettings) return;
+
+    if (!linuxSettings->getDarkColorScheme().empty()) {
+        linuxTheme->setColorSchemes(linuxSettings->getLightColorScheme(), linuxSettings->getDarkColorScheme());
+        return;
+    }
+
+    const std::string current = linuxTheme->currentColorScheme();
+    if (current.empty() || current == linuxSettings->getLightColorScheme()) return;
+
+    linuxSettings->setDarkColorScheme(current);
+    linuxSettings->save();
+    linuxTheme->setColorSchemes(linuxSettings->getLightColorScheme(), current);
+#endif
+}
+
 void Application::toggleTheme() {
     themeController->toggle();
     
@@ -82,6 +105,11 @@ void Application::showSettings() {
     auto* linuxSettings = static_cast<LinuxSettings*>(settings.get());
     SettingsDialog dialog(linuxSettings);
     dialog.exec();
+
+    if (auto* linuxTheme = dynamic_cast<LinuxThemeController*>(themeController.get())) {
+        linuxTheme->setColorSchemes(linuxSettings->getLightColorScheme(), linuxSettings->getDarkColorScheme());
+        trayIcon->updateIcon(linuxTheme->isLightMode());
+    }
 #endif
 }
 

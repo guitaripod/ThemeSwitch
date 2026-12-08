@@ -9,7 +9,8 @@
 
 namespace fs = std::filesystem;
 
-LinuxSettings::LinuxSettings() : startWithSystem(false), changeIconWithTheme(true) {
+LinuxSettings::LinuxSettings()
+    : startWithSystem(false), changeIconWithTheme(true), lightColorScheme("BreezeLight"), darkColorScheme("") {
     load();
 }
 
@@ -33,6 +34,15 @@ std::string LinuxSettings::getAutostartPath() const {
     return autostartDir + "/themeswitch.desktop";
 }
 
+std::string LinuxSettings::getExecutablePath() const {
+    std::error_code error;
+    const fs::path executable = fs::read_symlink("/proc/self/exe", error);
+    if (!error && !executable.empty()) {
+        return executable.string();
+    }
+    return (fs::current_path() / "ThemeSwitch").string();
+}
+
 bool LinuxSettings::getStartWithSystem() const {
     return startWithSystem;
 }
@@ -49,7 +59,7 @@ void LinuxSettings::setStartWithSystem(bool enable) {
                  << "Type=Application\n"
                  << "Name=ThemeSwitch\n"
                  << "Comment=Toggle dark/light theme\n"
-                 << "Exec=" << fs::current_path() / "ThemeSwitch" << "\n"
+                 << "Exec=\"" << getExecutablePath() << "\"\n"
                  << "Hidden=false\n"
                  << "NoDisplay=false\n"
                  << "X-GNOME-Autostart-enabled=true\n";
@@ -68,10 +78,25 @@ void LinuxSettings::setChangeIconWithTheme(bool enable) {
     changeIconWithTheme = enable;
 }
 
+std::string LinuxSettings::getLightColorScheme() const {
+    return lightColorScheme;
+}
+
+void LinuxSettings::setLightColorScheme(const std::string& scheme) {
+    lightColorScheme = scheme;
+}
+
+std::string LinuxSettings::getDarkColorScheme() const {
+    return darkColorScheme;
+}
+
+void LinuxSettings::setDarkColorScheme(const std::string& scheme) {
+    darkColorScheme = scheme;
+}
+
 HotkeyConfig LinuxSettings::getHotkey() const {
     return hotkeyConfig;
 }
-
 void LinuxSettings::setHotkey(const HotkeyConfig& config) {
     hotkeyConfig = config;
 }
@@ -80,6 +105,8 @@ void LinuxSettings::save() {
     QJsonObject json;
     json["startWithSystem"] = startWithSystem;
     json["changeIconWithTheme"] = changeIconWithTheme;
+    json["lightColorScheme"] = QString::fromStdString(lightColorScheme);
+    json["darkColorScheme"] = QString::fromStdString(darkColorScheme);
     
     QJsonObject hotkey;
     hotkey["useSuper"] = hotkeyConfig.useSuper;
@@ -113,6 +140,8 @@ void LinuxSettings::load() {
     QJsonObject json = doc.object();
     startWithSystem = json["startWithSystem"].toBool(false);
     changeIconWithTheme = json["changeIconWithTheme"].toBool(true);
+    lightColorScheme = json["lightColorScheme"].toString(QString::fromStdString(lightColorScheme)).toStdString();
+    darkColorScheme = json["darkColorScheme"].toString(QString::fromStdString(darkColorScheme)).toStdString();
     
     if (json.contains("hotkey")) {
         QJsonObject hotkey = json["hotkey"].toObject();

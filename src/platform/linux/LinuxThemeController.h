@@ -3,17 +3,30 @@
 
 #include "../../common/IThemeController.h"
 #include <string>
+#include <vector>
+
+/// Every color scheme `plasma-apply-colorscheme` can install.
+std::vector<std::string> availableColorSchemes();
 
 class LinuxThemeController : public IThemeController {
 private:
+    std::string lightColorScheme;
+    std::string darkColorScheme;
     mutable bool cachedLightMode;
     mutable bool cacheValid;
     
     bool detectCurrentTheme() const;
+    bool applyColorScheme(const std::string& scheme) const;
     
 public:
-    LinuxThemeController();
+    LinuxThemeController(const std::string& lightScheme, const std::string& darkScheme);
     ~LinuxThemeController() override = default;
+    
+    std::string getLightColorScheme() const;
+    std::string getDarkColorScheme() const;
+    void setColorSchemes(const std::string& lightScheme, const std::string& darkScheme);
+    
+    std::string currentColorScheme() const;
     
     bool isLightMode() const override;
     void setTheme(bool lightMode) override;

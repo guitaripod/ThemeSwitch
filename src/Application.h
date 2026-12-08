@@ -17,6 +17,7 @@ private:
     void setupTrayIcon();
     void setupHotkeys();
     void toggleTheme();
+    void adoptCurrentSchemeAsDark();
     
 public:
     Application();

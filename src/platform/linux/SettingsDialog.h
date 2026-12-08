@@ -5,6 +5,7 @@
 #include <memory>
 
 class QCheckBox;
+class QComboBox;
 class QPushButton;
 class QLabel;
 class LinuxSettings;
@@ -15,6 +16,8 @@ private:
     
     QCheckBox* startWithSystemCheck;
     QCheckBox* changeIconCheck;
+    QComboBox* lightSchemeCombo;
+    QComboBox* darkSchemeCombo;
     QLabel* hotkeyLabel;
     QPushButton* okButton;
     QPushButton* cancelButton;

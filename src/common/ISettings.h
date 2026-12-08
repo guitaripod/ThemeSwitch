@@ -24,6 +24,11 @@ public:
     virtual HotkeyConfig getHotkey() const = 0;
     virtual void setHotkey(const HotkeyConfig& config) = 0;
     
+    virtual std::string getLightColorScheme() const { return "BreezeLight"; }
+    virtual void setLightColorScheme(const std::string&) {}
+    virtual std::string getDarkColorScheme() const { return "BreezeDark"; }
+    virtual void setDarkColorScheme(const std::string&) {}
+    
     virtual void save() = 0;
     virtual void load() = 0;
 };
