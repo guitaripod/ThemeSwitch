@@ -95,15 +95,19 @@ void SettingsDialog::loadSettings() {
         }
     };
     
-    selectScheme(lightSchemeCombo, settings->getLightColorScheme());
-    selectScheme(darkSchemeCombo, settings->getDarkColorScheme());
+    selectScheme(lightSchemeCombo, colorSchemeOrBreeze(settings->getLightColorScheme(), true));
+    selectScheme(darkSchemeCombo, colorSchemeOrBreeze(settings->getDarkColorScheme(), false));
 }
 
 void SettingsDialog::onOkClicked() {
     settings->setStartWithSystem(startWithSystemCheck->isChecked());
     settings->setChangeIconWithTheme(changeIconCheck->isChecked());
-    settings->setLightColorScheme(lightSchemeCombo->currentText().toStdString());
-    settings->setDarkColorScheme(darkSchemeCombo->currentText().toStdString());
+    if (lightSchemeCombo->count() > 0) {
+        settings->setLightColorScheme(lightSchemeCombo->currentText().toStdString());
+    }
+    if (darkSchemeCombo->count() > 0) {
+        settings->setDarkColorScheme(darkSchemeCombo->currentText().toStdString());
+    }
     settings->save();
     
     accept();

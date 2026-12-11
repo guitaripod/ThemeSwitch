@@ -8,6 +8,9 @@
 /// Every color scheme `plasma-apply-colorscheme` can install.
 std::vector<std::string> availableColorSchemes();
 
+/// The scheme a side flips to while settings name none for it: Breeze's own light or dark.
+std::string colorSchemeOrBreeze(const std::string& scheme, bool lightMode);
+
 class LinuxThemeController : public IThemeController {
 private:
     std::string lightColorScheme;

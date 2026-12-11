@@ -77,8 +77,16 @@ std::vector<std::string> availableColorSchemes() {
     return schemes;
 }
 
+std::string colorSchemeOrBreeze(const std::string& scheme, bool lightMode) {
+    if (!scheme.empty()) return scheme;
+    return lightMode ? "BreezeLight" : "BreezeDark";
+}
+
 LinuxThemeController::LinuxThemeController(const std::string& lightScheme, const std::string& darkScheme)
-    : lightColorScheme(lightScheme), darkColorScheme(darkScheme), cachedLightMode(false), cacheValid(false) {
+    : lightColorScheme(colorSchemeOrBreeze(lightScheme, true)),
+      darkColorScheme(colorSchemeOrBreeze(darkScheme, false)),
+      cachedLightMode(false),
+      cacheValid(false) {
     detectCurrentTheme();
 }
 
@@ -91,8 +99,8 @@ std::string LinuxThemeController::getDarkColorScheme() const {
 }
 
 void LinuxThemeController::setColorSchemes(const std::string& lightScheme, const std::string& darkScheme) {
-    lightColorScheme = lightScheme;
-    darkColorScheme = darkScheme;
+    lightColorScheme = colorSchemeOrBreeze(lightScheme, true);
+    darkColorScheme = colorSchemeOrBreeze(darkScheme, false);
     cacheValid = false;
     detectCurrentTheme();
 }
